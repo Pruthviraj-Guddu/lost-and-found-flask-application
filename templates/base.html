@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Lost & Found{% endblock %}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(120deg, #fafbff 0%, #eef1f6 100%);
+            color: #222;
+            min-height: 100vh;
+        }
+
+        nav.navbar {
+            background-color: #121212;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            padding: 0 2rem;
+            z-index: 1000;
+        }
+
+        .navbar-left,
+        .navbar-center,
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .navbar-left {
+            flex: 1;
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: 2px;
+            color: #fff;
+            gap: 0.5rem;
+        }
+
+        .navbar-left a {
+            color: #fff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .navbar-center {
+            flex: 2;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1.25rem;
+            letter-spacing: 0.1em;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #88aaff;
+            user-select: none;
+            animation: modernGlow 6s ease-in-out infinite;
+            text-transform: uppercase;
+            text-shadow: 0 0 5px #536dfeaa;
+            padding: 0 0.25rem;
+            border-radius: 6px;
+            transition: letter-spacing 0.4s ease;
+        }
+
+        .navbar-center:hover {
+            letter-spacing: 0.25em;
+            text-shadow: 0 0 15px #536dfeee;
+            cursor: default;
+        }
+
+        .navbar-right {
+            flex: 1;
+            justify-content: flex-end;
+            gap: 1.2rem;
+            color: #ccc;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            white-space: nowrap;
+        }
+
+        .nav-links a {
+            color: #bbb;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            padding: 0.35rem 0.7rem;
+            border-radius: 8px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            background-color: #536dfe;
+            color: white;
+        }
+
+        .nav-separator {
+            width: 2px;
+            height: 24px;
+            background: #4a65e1cc;
+            margin: 0 0.4rem;
+            border-radius: 1px;
+        }
+
+        .hello {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #95aaff;
+        }
+
+        .btn-out {
+            background: transparent;
+            border: 2px solid #536dfe;
+            border-radius: 20px;
+            padding: 0.4rem 1.1rem;
+            color: #536dfe;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-decoration: none;
+            text-transform: uppercase;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn-out:hover {
+            background-color: #536dfe;
+            color: white;
+        }
+
+        main.container {
+            margin-top: 84px;
+            max-width: 1100px;
+            margin-left: auto;
+            margin-right: auto;
+            margin-bottom: 4rem;
+            background: #f7faff;
+            border-radius: 18px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            min-height: 70vh;
+            padding: 2.5rem;
+            color: #333;
+        }
+
+        .flash-wrapper {
+            max-width: 1100px;
+            margin: 0 auto 1.5rem;
+            position: relative;
+            z-index: 50;
+        }
+
+        .flash {
+            background-color: #2d2d50;
+            color: #eee;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            border-left: 5px solid #536dfe;
+        }
+
+        .flash.error {
+            border-left-color: #ff5252;
+        }
+
+        .flash.success {
+            border-left-color: #00c853;
+        }
+
+        .search-icon {
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: #536dfe;
+            display: flex;
+            align-items: center;
+        }
+
+        /* --- Shared Page Components --- */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 2px solid #e3e8f7;
+        }
+
+        .page-title {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #121212;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: #536dfe;
+            color: #fff;
+            border: none;
+            padding: 0.65rem 1.3rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            background: #3d5afe;
+            box-shadow: 0 4px 12px rgba(83, 109, 254, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-lost {
+            background: #ff5252;
+            color: #fff;
+        }
+
+        .btn-lost:hover {
+            background: #e53935;
+            box-shadow: 0 4px 12px rgba(255, 82, 82, 0.35);
+        }
+
+        .btn-found {
+            background: #00b862;
+            color: #fff;
+        }
+
+        .btn-found:hover {
+            background: #009e54;
+            box-shadow: 0 4px 12px rgba(0, 184, 98, 0.35);
+        }
+
+        /* Cards Grid */
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .item-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 14px rgba(18, 18, 18, 0.06);
+            border-top: 5px solid #536dfe;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .item-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 24px rgba(83, 109, 254, 0.15);
+        }
+
+        .item-card.lost {
+            border-top-color: #ff5252;
+        }
+
+        .item-card.found {
+            border-top-color: #00b862;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 1.2rem;
+            color: #121212;
+        }
+
+        .lost-card {
+            border-top-color: #ff5252;
+        }
+
+        .found-card {
+            border-top-color: #00b862;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.lost {
+            background: #ffe5e5;
+            color: #d32f2f;
+        }
+
+        .badge.found {
+            background: #e0f7ec;
+            color: #008744;
+        }
+
+        .card-meta {
+            font-size: 0.85rem;
+            color: #667;
+            margin-bottom: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .card-desc {
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #444;
+            margin: 0 0 1.2rem 0;
+        }
+
+        .card-footer {
+            border-top: 1px solid #eef1f8;
+            padding-top: 0.85rem;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #555;
+        }
+
+        .contact-tag {
+            font-weight: 700;
+            color: #536dfe;
+        }
+
+        /* Forms */
+        .form-card {
+            max-width: 480px;
+            margin: 1rem auto;
+            background: #ffffff;
+            padding: 2.2rem;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+            border-top: 5px solid #536dfe;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: #222;
+            font-size: 0.92rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            border: 1.5px solid #d5dcf0;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: border-color 0.2s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #536dfe;
+        }
+
+        @keyframes modernGlow {
+
+            0%,
+            100% {
+                color: #88aaff;
+                text-shadow: 0 0 5px #536dfeaa;
+                transform: scale(1);
+            }
+
+            50% {
+                color: #d2deff;
+                text-shadow: 0 0 20px #536dffee;
+                transform: scale(1.05);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-left">
+            <a href="{{ url_for('home') }}">
+                <span class="search-icon">🔎</span>
+                <span>Lost & Found</span>
+            </a>
+        </div>
+        <div class="navbar-center">
+            Jain Institute of Technology
+        </div>
+        <div class="navbar-right">
+            {% if session.get('user_id') %}
+            <div class="nav-links">
+                <a href="{{ url_for('home') }}">All</a>
+                <a href="{{ url_for('home', status='lost') }}">Lost</a>
+                <a href="{{ url_for('home', status='found') }}">Found</a>
+                <a href="{{ url_for('lost_item') }}">Submit Lost</a>
+                <a href="{{ url_for('found_item') }}">Report Found</a>
+            </div>
+            <span class="nav-separator"></span>
+            <span class="hello">Hi, {{ session.get('user_name') }}</span>
+            <span class="nav-separator"></span>
+            <a href="{{ url_for('logout') }}" class="btn-out">Logout</a>
+            {% else %}
+            <div class="nav-links">
+                <a href="{{ url_for('login') }}">Login</a>
+                <a href="{{ url_for('signup') }}">Create Account</a>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=True) %}
+        {% if messages %}
+        <div class="flash-wrapper">
+            {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+
+</html>

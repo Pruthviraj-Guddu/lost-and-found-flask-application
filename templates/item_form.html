@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Submit Lost Item' if mode == 'lost' else 'Report Found Item' }}{% endblock %}
+
+{% block content %}
+<div class="form-card {{ 'lost-card' if mode == 'lost' else 'found-card' }}">
+  <h2 style="margin-top: 0; color: #121212;">
+    {{ '🔴 Submit a Lost Item' if mode == 'lost' else '🟢 Report a Found Item' }}
+  </h2>
+  <p style="color: #667; font-size: 0.9rem; margin-bottom: 1.5rem;">
+    Provide clear details so students and staff at SKASC can identify the item.
+  </p>
+
+  <form method="POST">
+    <div class="form-group">
+      <label>Item Name</label>
+      <input type="text" name="title" class="form-control" placeholder="e.g., Casio Scientific Calculator" required>
+    </div>
+    <div class="form-group">
+      <label>{{ 'Where did you lose it?' if mode == 'lost' else 'Where did you find it?' }}</label>
+      <input type="text" name="location" class="form-control" placeholder="e.g., Block B, Room 204 / Main Canteen" required>
+    </div>
+    <div class="form-group">
+      <label>Description & Identifying Marks</label>
+      <textarea name="description" class="form-control" rows="4" placeholder="Color, brand, stickers, time..." required></textarea>
+    </div>
+    <div class="form-group">
+      <label>Your Contact Info (Phone / Email / Dept)</label>
+      <input type="text" name="contact" class="form-control" placeholder="e.g., 9876543210 • III B.Sc CS" required>
+    </div>
+    <button type="submit" class="btn-primary {{ 'btn-lost' if mode == 'lost' else 'btn-found' }}" style="width: 100%; padding: 0.85rem;">
+      {{ 'Submit Lost Report' if mode == 'lost' else 'Submit Found Report' }}
+    </button>
+  </form>
+</div>
+{% endblock %}
+
