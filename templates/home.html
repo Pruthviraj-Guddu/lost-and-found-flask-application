@@ -19,11 +19,15 @@
 {% if items %}
 <div class="items-grid">
   {% for item in items %}
-  <div class="item-card {{ item.status }}">
+  <div class="item-card {{ 'obtained' if item.is_obtained else item.status }}">
     <div>
       <div class="card-top">
         <h3 class="card-title">{{ item.title }}</h3>
-        <span class="badge {{ item.status }}">{{ item.status }}</span>
+        {% if item.is_obtained %}
+          <span class="badge obtained">✓ Obtained</span>
+        {% else %}
+          <span class="badge {{ item.status }}">{{ item.status }}</span>
+        {% endif %}
       </div>
       <div class="card-meta">
         <span>📍 <strong>Location:</strong> {{ item.location }}</span>
@@ -31,9 +35,18 @@
       </div>
       <p class="card-desc">{{ item.description }}</p>
     </div>
-    <div class="card-footer">
-      <span class="contact-tag">📞 {{ item.contact }}</span>
-      <span>By {{ item.author.username }}</span>
+
+    <div>
+      <div class="card-footer">
+        <span class="contact-tag">📞 {{ item.contact }}</span>
+        <span>By {{ item.author.username }}</span>
+      </div>
+
+      {% if not item.is_obtained and session.get('user_id') == item.user_id %}
+      <form method="POST" action="{{ url_for('mark_obtained', item_id=item.id) }}">
+        <button type="submit" class="btn-obtain">✓ Mark as Obtained</button>
+      </form>
+      {% endif %}
     </div>
   </div>
   {% endfor %}
@@ -45,4 +58,3 @@
 </div>
 {% endif %}
 {% endblock %}
-
